@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Krakedev</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .success-card {
+            background: #26de81;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .success-card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .role-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .role-info h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .role-info p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .token-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .token-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .token-display {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            word-break: break-all;
+            color: #495057;
+        }
+
+        .logout-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        .back-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        .back-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .button-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <h1>🎯 Krakedev</h1>
+            <p>Dashboard del Sistema</p>
+        </div>
+
+        <div class="success-card" id="successCard">
+            <h2>¡Login Exitoso!</h2>
+            <p id="loginMessage">Has iniciado sesión correctamente</p>
+        </div>
+
+        <div class="role-info">
+            <h3>Información del Usuario</h3>
+            <p id="roleInfo">Cargando información del rol...</p>
+        </div>
+
+        <div class="token-section">
+            <h3>Token de Autenticación</h3>
+            <div class="token-display" id="tokenDisplay">
+                Token no disponible
+            </div>
+        </div>
+
+        <div class="button-container">
+            <button class="back-btn" onclick="window.location.href='login.html'">
+                Volver al Login
+            </button>
+            <button class="logout-btn" onclick="logout()">
+                Cerrar Sesión
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Función para decodificar JWT (sin verificar firma)
+        function decodeJWT(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (error) {
+                console.error('Error decodificando JWT:', error);
+                return null;
+            }
+        }
+
+        // Función para obtener el nombre del rol
+        function getRoleName(roleId) {
+            const roles = {
+                1: 'Administrador',
+                2: 'Secretario',
+                3: 'Líder Técnico',
+                4: 'Gerente Comercial'
+            };
+            return roles[roleId] || 'Usuario';
+        }
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Obtener el mensaje de login del sessionStorage
+            const loginMessage = sessionStorage.getItem('loginMessage');
+            const authToken = sessionStorage.getItem('authToken');
+
+            // Mostrar el mensaje de login
+            if (loginMessage) {
+                document.getElementById('loginMessage').textContent = loginMessage;
+            }
+
+            // Verificar autenticación y obtener información del usuario
+            if (authToken) {
+                try {
+                    const response = await fetch('/api/auth/me', {
+                        headers: { 'Authorization': 'Bearer ' + authToken }
+                    });
+                    
+                    if (response.ok) {
+                        const userData = await response.json();
+                        const roleName = getRoleName(userData.role);
+                        const roleInfo = `Rol: ${roleName} (ID: ${userData.role})<br>Usuario ID: ${userData.id}`;
+                        document.getElementById('roleInfo').innerHTML = roleInfo;
+                        document.getElementById('tokenDisplay').textContent = authToken;
+                    } else {
+                        // Token inválido, redirigir al login
+                        sessionStorage.removeItem('authToken');
+                        sessionStorage.removeItem('loginMessage');
+                        window.location.href = 'login.html';
+                    }
+                } catch (error) {
+                    console.error('Error obteniendo datos del usuario:', error);
+                    document.getElementById('roleInfo').innerHTML = 'Error obteniendo información del usuario';
+                    document.getElementById('tokenDisplay').textContent = 'Error de conexión';
+                }
+            } else {
+                // No hay token, redirigir al login
+                window.location.href = 'login.html';
+            }
+        });
+
+        function logout() {
+            // Limpiar sessionStorage
+            sessionStorage.removeItem('authToken');
+            sessionStorage.removeItem('loginMessage');
+            
+            // Redirigir al login
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

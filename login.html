@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Krakedev</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .logo {
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            background: #ff6b6b;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .success-message {
+            background: #26de81;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .demo-accounts {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+        }
+
+        .demo-accounts h3 {
+            color: #667eea;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .demo-account {
+            background: white;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid #e1e5e9;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .demo-account:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .demo-account .username {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .demo-account .role {
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        .loading {
+            display: none;
+            margin-left: 10px;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+
+            .logo h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <h1>🎯 Krakedev</h1>
+            <p>Sistema de Gestión de Usuarios</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="Ingresa tu email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" name="password" placeholder="Ingresa tu contraseña" required>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">
+                Iniciar Sesión
+                <span class="loading" id="loading">
+                    <span class="spinner"></span>
+                </span>
+            </button>
+        </form>
+    </div>
+
+    <script>
+        // Datos del sistema (simulando base de datos)
+        const users = {
+            "admin_user": {
+                password: "hashed_password_admin_123",
+                role: "admin",
+                fullName: "Administrador del Sistema",
+                email: "admin@krakedev.com"
+            },
+            "secretario_user": {
+                password: "hashed_password_sec_456",
+                role: "secretario",
+                fullName: "Secretario",
+                email: "secretario@krakedev.com"
+            },
+
+            "lider_tecnico_user": {
+                password: "hashed_password_lider_101",
+                role: "lider_tecnico_proyecto",
+                fullName: "Líder Técnico de Proyecto",
+                email: "lider.tecnico@krakedev.com"
+            },
+            "gerente_comercial_user": {
+                password: "hashed_password_gerente_202",
+                role: "gerente_comercial",
+                fullName: "Gerente Comercial",
+                email: "gerente.comercial@krakedev.com"
+            },
+            "moderator_user": {
+                password: "hashed_password_mod_303",
+                role: "moderator",
+                fullName: "Moderador",
+                email: "moderator@krakedev.com"
+            },
+            "developer_user": {
+                password: "hashed_password_dev_404",
+                role: "developer",
+                fullName: "Developer",
+                email: "developer@krakedev.com"
+            },
+            "regular_user": {
+                password: "hashed_password_user_505",
+                role: "user",
+                fullName: "Usuario Regular",
+                email: "user@krakedev.com"
+            },
+            "guest_user": {
+                password: "hashed_password_guest_606",
+                role: "guest",
+                fullName: "Usuario Invitado",
+                email: "guest@krakedev.com"
+            }
+        };
+        // Función para mostrar mensajes
+        function showMessage(type, message) {
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            if (type === 'error') {
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+            } else if (type === 'success') {
+                successDiv.textContent = message;
+                successDiv.style.display = 'block';
+            }
+        }
+
+        // Función para autenticar usuario con la API
+        async function authenticateUser(email, password) {
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Error en la autenticación');
+                }
+
+                return data;
+            } catch (error) {
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    throw new Error('Error de conexión con el servidor');
+                }
+                throw error;
+            }
+        }
+
+
+
+        // Función para decodificar JWT (sin verificar firma)
+        function decodeJWT(token) {
+            try {
+                console.log('Decodificando token:', token.substring(0, 50) + '...');
+                const parts = token.split('.');
+                if (parts.length !== 3) {
+                    console.error('Token JWT inválido: no tiene 3 partes');
+                    return null;
+                }
+                
+                const base64Url = parts[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                
+                const payload = JSON.parse(jsonPayload);
+                console.log('Payload decodificado exitosamente:', payload);
+                return payload;
+            } catch (error) {
+                console.error('Error decodificando JWT:', error);
+                return null;
+            }
+        }
+
+        // Función para manejar el login
+        async function handleLogin(email, password) {
+            try {
+                const response = await authenticateUser(email, password);
+
+                // 🍪 El token ahora se maneja automáticamente en cookies HttpOnly
+                // No necesitamos almacenarlo en sessionStorage
+                showMessage('success', response.message);
+
+                // Usar la información del usuario de la respuesta
+                const user = response.user;
+                console.log('Usuario autenticado:', user);
+                let redirectUrl = 'dashboard.html'; // URL por defecto
+
+                // Determinar la URL de redirección basada en el rol
+                if (user && user.role) {
+                    console.log('Rol detectado:', user.role);
+                    // Solo el secretario (role_id: 2) va a registrar_cliente.html
+                    if (user.role === 2) {
+                        redirectUrl = 'registrar_cliente.html';
+                        console.log('Redirigiendo secretario a:', redirectUrl);
+                    } else {
+                        // Todos los demás roles van al dashboard
+                        redirectUrl = 'dashboard.html';
+                        console.log('Redirigiendo otros roles a:', redirectUrl);
+                    }
+                } else {
+                    console.log('No se pudo detectar el rol, usando dashboard por defecto');
+                }
+
+                // Redirigir inmediatamente según el rol
+                console.log('Redirigiendo a:', redirectUrl);
+                window.location.href = redirectUrl;
+
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function () {
+            const loginForm = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const loading = document.getElementById('loading');
+            const demoAccounts = document.querySelectorAll('.demo-account');
+
+            // Manejar envío del formulario
+            loginForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value.trim();
+
+                if (!email || !password) {
+                    showMessage('error', 'Por favor completa todos los campos');
+                    return;
+                }
+
+                // Mostrar loading
+                loginBtn.disabled = true;
+                loading.style.display = 'inline-block';
+
+                try {
+                    await handleLogin(email, password);
+                } finally {
+                    // Ocultar loading
+                    loginBtn.disabled = false;
+                    loading.style.display = 'none';
+                }
+            });
+
+            // Manejar clics en cuentas demo
+            demoAccounts.forEach(account => {
+                account.addEventListener('click', function () {
+                    const username = this.dataset.username;
+                    const password = this.dataset.password;
+
+                    document.getElementById('username').value = username;
+                    document.getElementById('password').value = password;
+
+                    // Hacer focus en el botón de login
+                    loginBtn.focus();
+                });
+            });
+
+            // Limpiar mensajes al escribir
+            document.getElementById('email').addEventListener('input', function () {
+                document.getElementById('errorMessage').style.display = 'none';
+                document.getElementById('successMessage').style.display = 'none';
+            });
+
+            document.getElementById('password').addEventListener('input', function () {
+                document.getElementById('errorMessage').style.display = 'none';
+                document.getElementById('successMessage').style.display = 'none';
+            });
+        });
+    </script>
+</body>
+
+</html>
